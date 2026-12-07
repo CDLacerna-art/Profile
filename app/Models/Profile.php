@@ -34,4 +34,4 @@ protected $fillable = [
         $last = count($words) > 1 ? mb_substr(end($words), 0, 1) : '';
         return mb_strtoupper($first . $last);
     }
-} 
+}
