@@ -44,20 +44,20 @@ class ProfileController extends Controller
         ]);
 
         // Profile photo upload (replace the old file)
-        if ($request->hasFile('photo')) {
-            if ($profile->photo_path) {
-                Storage::disk('public')->delete($profile->photo_path);
-            }
-            $data['photo_path'] = $request->file('photo')->store('profile', 'public');
-        }
+if ($request->hasFile('photo')) {
+    if ($profile->photo_path) {
+        Storage::disk('s3')->delete($profile->photo_path);
+    }
+    $data['photo_path'] = $request->file('photo')->store('profile', 's3');
+}
 
-        // GCash QR upload (replace the old file)
-        if ($request->hasFile('gcash_qr')) {
-            if ($profile->gcash_qr_path) {
-                Storage::disk('public')->delete($profile->gcash_qr_path);
-            }
-            $data['gcash_qr_path'] = $request->file('gcash_qr')->store('qr', 'public');
-        }
+// GCash QR upload (replace the old file)
+if ($request->hasFile('gcash_qr')) {
+    if ($profile->gcash_qr_path) {
+        Storage::disk('s3')->delete($profile->gcash_qr_path);
+    }
+    $data['gcash_qr_path'] = $request->file('gcash_qr')->store('qr', 's3');
+}
 
         unset($data['photo'], $data['gcash_qr']); // not database columns
 
