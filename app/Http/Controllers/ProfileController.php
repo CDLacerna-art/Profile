@@ -1,37 +1,68 @@
-<<?php
+ <?php
 
-namespace App\Models;
+namespace App\Http\Controllers;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Profile;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
-class Profile extends Model
+class ProfileController extends Controller
 {
-protected $fillable = [
-    'full_name', 'course', 'year_section', 'motto',
-    'bible_verse', 'bible_verse_ref',
-    'facebook_url', 'email', 'github_url',
-    'gcash_name', 'gcash_number',
-    'photo_path', 'gcash_qr_path',
-];
-
-    // Full URL of the profile photo, or null if none was uploaded
-    public function getPhotoUrlAttribute(): ?string
+    // Public page (the professor's layout)
+    public function show()
     {
-        return $this->photo_path ? asset('storage/' . $this->photo_path) : null;
+        $profile = Profile::firstOrFail();
+        return view('profile.show', compact('profile'));
     }
 
-    // Full URL of the GCash QR image, or null if none was uploaded
-    public function getGcashQrUrlAttribute(): ?string
+    // Edit form
+    public function edit()
     {
-        return $this->gcash_qr_path ? asset('storage/' . $this->gcash_qr_path) : null;
+        $profile = Profile::firstOrFail();
+        return view('profile.edit', compact('profile'));
     }
 
-    // Initials shown when there is no photo (e.g. "CL")
-    public function getInitialsAttribute(): string
+    // Save changes
+    public function update(Request $request)
     {
-        $words = preg_split('/\s+/', trim($this->full_name));
-        $first = mb_substr($words[0] ?? '', 0, 1);
-        $last = count($words) > 1 ? mb_substr(end($words), 0, 1) : '';
-        return mb_strtoupper($first . $last);
+        $profile = Profile::firstOrFail();
+
+        $data = $request->validate([
+            'full_name'       => 'required|string|max:100',
+            'course'          => 'required|string|max:100',
+            'year_section'    => 'required|string|max:50',
+            'motto'           => 'required|string|max:500',
+            'bible_verse'     => 'required|string|max:1000',
+            'bible_verse_ref' => 'nullable|string|max:100',
+            'facebook_url'    => 'nullable|url|max:255',
+            'email'           => 'nullable|email|max:255',
+            'github_url'      => 'nullable|url|max:255',
+            'gcash_name'      => 'nullable|string|max:100',
+            'gcash_number'    => 'nullable|string|max:20',
+            'photo'           => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'gcash_qr'        => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ]);
+
+        // Profile photo upload (replace the old file)
+        if ($request->hasFile('photo')) {
+            if ($profile->photo_path) {
+                Storage::disk('public')->delete($profile->photo_path);
+            }
+            $data['photo_path'] = $request->file('photo')->store('profile', 'public');
+        }
+
+        // GCash QR upload (replace the old file)
+        if ($request->hasFile('gcash_qr')) {
+            if ($profile->gcash_qr_path) {
+                Storage::disk('public')->delete($profile->gcash_qr_path);
+            }
+            $data['gcash_qr_path'] = $request->file('gcash_qr')->store('qr', 'public');
+        }
+
+        unset($data['photo'], $data['gcash_qr']); // not database columns
+
+        $profile->update($data);
+
+        return redirect()->route('profile.show')->with('success', 'Profile updated.');
     }
-} 
+}
