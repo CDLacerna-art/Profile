@@ -5,15 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Carl Daniel Lacerna')</title>
 
+    {{-- Inter font --}}
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     {{-- Bootstrap 5 (the only styling framework) --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    {{-- Bootstrap Icons (just icons, not a second framework) --}}
+    {{-- Bootstrap Icons --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    {{-- Small custom CSS --}}
-    <link href="{{ asset('css/profile.css') }}" rel="stylesheet">
+    {{-- Custom CSS (change v= after editing to avoid the old cached file) --}}
+    <link href="{{ asset('css/profile.css') }}?v=3" rel="stylesheet">
 </head>
 <body>
-    <div class="container-xl py-3 py-md-4">
+    <div class="container py-3 py-md-4">
         @yield('content')
     </div>
 
