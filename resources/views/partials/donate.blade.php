@@ -1,23 +1,26 @@
-<section class="card text-center">
-    <div class="card-body p-4 p-md-5">
+<section class="card">
+    <div class="card-body p-4 d-flex flex-column flex-lg-row align-items-center gap-4 text-center text-lg-start">
 
-{{-- GCash QR code --}}
-@if ($profile->gcash_qr_url)
-    <img src="{{ $profile->gcash_qr_url }}" class="qr-box mb-3"
-         alt="GCash QR code of {{ $profile->full_name }}">
-@else
-    <div class="qr-box d-inline-flex flex-column align-items-center justify-content-center text-secondary mb-3">
-        <i class="bi bi-qr-code fs-1"></i>
-        <span class="small mt-2">QR code not uploaded yet</span>
-    </div>
-@endif
+        {{-- GCash QR code --}}
+        @if ($profile->gcash_qr_url)
+            <img src="{{ $profile->gcash_qr_url }}" class="qr-box flex-shrink-0"
+                 alt="GCash QR code of {{ $profile->full_name }}">
+        @else
+            <div class="qr-box flex-shrink-0 d-flex flex-column align-items-center justify-content-center text-secondary">
+                <i class="bi bi-qr-code fs-1"></i>
+                <span class="small mt-2">QR code not uploaded yet</span>
+            </div>
+        @endif
 
-        <p class="text-secondary mb-3">Want to support me? Scan my GCash QR code.</p>
-
-        <button type="button" class="btn btn-danger btn-lg px-5"
-                data-bs-toggle="modal" data-bs-target="#donateModal">
-            Donate Here
-        </button>
+        <div>
+            <div class="section-label mb-2"><i class="bi bi-heart-fill me-1"></i>Support</div>
+            <h2 class="h4 fw-bold">Want to support me?</h2>
+            <p class="text-secondary mb-3">Scan my GCash QR code. Any amount is appreciated.</p>
+            <button type="button" class="btn btn-accent btn-lg px-4"
+                    data-bs-toggle="modal" data-bs-target="#donateModal">
+                Donate via GCash
+            </button>
+        </div>
     </div>
 </section>
 
